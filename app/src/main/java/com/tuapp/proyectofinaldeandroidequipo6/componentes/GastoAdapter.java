@@ -10,40 +10,42 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.tuapp.proyectofinaldeandroidequipo6.R;
+import com.tuapp.proyectofinaldeandroidequipo6.entidades.Gasto;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class GastoAdapter extends RecyclerView.Adapter<GastoAdapter.GastoViewHolder> {
 
     public interface OnEliminarClickListener {
-        void onEliminarClick(int position);
+        void onEliminarClick(int position, Gasto gasto);
     }
 
-    private final List<String> conceptos = new ArrayList<>();
-    private final List<String> fechas = new ArrayList<>();
-    private final List<String> montos = new ArrayList<>();
+    private final List<Gasto> gastos = new ArrayList<>();
     private OnEliminarClickListener listener;
 
     public void setOnEliminarClickListener(OnEliminarClickListener listener) {
         this.listener = listener;
     }
 
-    public void setDatos(List<String> nuevosConceptos, List<String> nuevasFechas, List<String> nuevosMontos) {
-        conceptos.clear();
-        fechas.clear();
-        montos.clear();
-
-        if (nuevosConceptos != null) {
-            conceptos.addAll(nuevosConceptos);
-        }
-        if (nuevasFechas != null) {
-            fechas.addAll(nuevasFechas);
-        }
-        if (nuevosMontos != null) {
-            montos.addAll(nuevosMontos);
+    public void setGastos(List<Gasto> nuevosGastos) {
+        gastos.clear();
+        if (nuevosGastos != null) {
+            gastos.addAll(nuevosGastos);
         }
         notifyDataSetChanged();
+    }
+
+    public void eliminarEnPosicion(int position) {
+        if (position >= 0 && position < gastos.size()) {
+            gastos.remove(position);
+            notifyItemRemoved(position);
+        }
+    }
+
+    public List<Gasto> getGastos() {
+        return new ArrayList<>(gastos);
     }
 
     @NonNull
@@ -56,9 +58,13 @@ public class GastoAdapter extends RecyclerView.Adapter<GastoAdapter.GastoViewHol
 
     @Override
     public void onBindViewHolder(@NonNull GastoViewHolder holder, int position) {
-        String concepto = position < conceptos.size() ? conceptos.get(position) : "Gasto";
-        String fecha = position < fechas.size() ? fechas.get(position) : "";
-        String monto = position < montos.size() ? montos.get(position) : "$0.00";
+        Gasto gasto = gastos.get(position);
+
+        String descripcion = gasto.getDescripcion() != null ? gasto.getDescripcion() : "Gasto";
+        String categoria   = gasto.getCategoria() != null ? gasto.getCategoria() : "";
+        String concepto    = categoria.isEmpty() ? descripcion : descripcion + " (" + categoria + ")";
+        String fecha       = gasto.getFecha() != null ? gasto.getFecha() : "";
+        String monto       = String.format(Locale.US, "$%.2f", gasto.getCantidad());
 
         holder.tvConceptoGasto.setText(concepto);
         holder.tvFechaGasto.setText(fecha);
@@ -68,7 +74,7 @@ public class GastoAdapter extends RecyclerView.Adapter<GastoAdapter.GastoViewHol
             if (listener != null) {
                 int pos = holder.getAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) {
-                    listener.onEliminarClick(pos);
+                    listener.onEliminarClick(pos, gastos.get(pos));
                 }
             }
         });
@@ -76,7 +82,7 @@ public class GastoAdapter extends RecyclerView.Adapter<GastoAdapter.GastoViewHol
 
     @Override
     public int getItemCount() {
-        return conceptos.size();
+        return gastos.size();
     }
 
     public static class GastoViewHolder extends RecyclerView.ViewHolder {

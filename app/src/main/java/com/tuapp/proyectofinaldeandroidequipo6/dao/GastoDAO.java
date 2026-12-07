@@ -133,4 +133,4 @@ public class GastoDAO {
         db.delete(ConexionBD.TABLA_GASTOS, null, null);
         db.close();
     }
-}ya
+}

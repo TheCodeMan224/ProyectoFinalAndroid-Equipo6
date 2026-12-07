@@ -9,9 +9,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.tuapp.proyectofinaldeandroidequipo6.R;
 import com.tuapp.proyectofinaldeandroidequipo6.componentes.GastoAdapter;
+import com.tuapp.proyectofinaldeandroidequipo6.dao.GastoDAO;
+import com.tuapp.proyectofinaldeandroidequipo6.entidades.Gasto;
 
-import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 public class HistorialActivity extends AppCompatActivity {
 
@@ -19,6 +21,7 @@ public class HistorialActivity extends AppCompatActivity {
     private TextView tvTotalHistorial;
     private RecyclerView rvHistorialGastos;
     private GastoAdapter gastoAdapter;
+    private GastoDAO gastoDAO;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,21 +32,46 @@ public class HistorialActivity extends AppCompatActivity {
         tvTotalHistorial  = findViewById(R.id.tvTotalHistorial);
         rvHistorialGastos = findViewById(R.id.rvHistorialGastos);
 
+        gastoDAO = new GastoDAO(this);
+
         rvHistorialGastos.setLayoutManager(new LinearLayoutManager(this));
         gastoAdapter = new GastoAdapter();
         rvHistorialGastos.setAdapter(gastoAdapter);
 
-        cargarHistorialInicial();
+        gastoAdapter.setOnEliminarClickListener((position, gasto) -> {
+            gastoAdapter.eliminarEnPosicion(position);
+            actualizarTotalDesdeListaUI();
+        });
+
+        cargarHistorialDesdeBD();
     }
 
-    private void cargarHistorialInicial() {
-        List<String> conceptos = Arrays.asList("Ejemplo gasto 1", "Ejemplo gasto 2");
-        List<String> fechas    = Arrays.asList("06/12/2026", "06/12/2026");
-        List<String> montos    = Arrays.asList("$0.00", "$0.00");
+    @Override
+    protected void onResume() {
+        super.onResume();
+        cargarHistorialDesdeBD();
+    }
 
-        gastoAdapter.setDatos(conceptos, fechas, montos);
-        tvTotalHistorial.setText("Total: $0.00");
+    private void cargarHistorialDesdeBD() {
+        List<Gasto> listaGastos = gastoDAO.obtenerTodos();
+        gastoAdapter.setGastos(listaGastos);
+        actualizarTotal(gastoDAO.obtenerTotalGeneral());
+    }
+
+    private void actualizarTotalDesdeListaUI() {
+        double totalActual = 0.0;
+        for (Gasto item : gastoAdapter.getGastos()) {
+            totalActual += item.getCantidad();
+        }
+        actualizarTotal(totalActual);
+    }
+
+    private void actualizarTotal(double total) {
+        tvTotalHistorial.setText(String.format(Locale.US, "Total: $%.2f", total));
+    }
+
+    public void eliminarTodoHistorial() {
+        gastoDAO.eliminarTodos();
+        cargarHistorialDesdeBD();
     }
 }
-
-
