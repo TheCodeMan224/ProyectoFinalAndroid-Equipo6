@@ -34,6 +34,17 @@ public class GastoDAO {
         return resultado != -1;
     }
 
+    public boolean eliminar(int id) {
+        SQLiteDatabase db = conexion.getWritableDatabase();
+        int filasEliminadas = db.delete(
+                ConexionBD.TABLA_GASTOS,
+                ConexionBD.COL_ID + " = ?",
+                new String[]{String.valueOf(id)}
+        );
+        db.close();
+        return filasEliminadas > 0;
+    }
+
     public List<Gasto> obtenerTodos() {
         List<Gasto> lista = new ArrayList<>();
         SQLiteDatabase db = conexion.getReadableDatabase();
@@ -133,4 +144,4 @@ public class GastoDAO {
         db.delete(ConexionBD.TABLA_GASTOS, null, null);
         db.close();
     }
-}ya
+}
