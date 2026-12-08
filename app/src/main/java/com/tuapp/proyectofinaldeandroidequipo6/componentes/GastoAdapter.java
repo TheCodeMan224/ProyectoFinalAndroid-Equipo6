@@ -44,6 +44,13 @@ public class GastoAdapter extends RecyclerView.Adapter<GastoAdapter.GastoViewHol
         }
     }
 
+    public Gasto getGastoEn(int position) {
+        if (position >= 0 && position < gastos.size()) {
+            return gastos.get(position);
+        }
+        return null;
+    }
+
     public List<Gasto> getGastos() {
         return new ArrayList<>(gastos);
     }

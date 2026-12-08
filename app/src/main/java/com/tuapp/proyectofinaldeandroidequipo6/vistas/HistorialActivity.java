@@ -1,8 +1,11 @@
 package com.tuapp.proyectofinaldeandroidequipo6.vistas;
 
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -20,17 +23,20 @@ public class HistorialActivity extends AppCompatActivity {
     private TextView tvTituloHistorial;
     private TextView tvTotalHistorial;
     private RecyclerView rvHistorialGastos;
+    private Button btnEliminarTodoHistorial;
     private GastoAdapter gastoAdapter;
     private GastoDAO gastoDAO;
+    private String fechaFiltroActual = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_historial);
 
-        tvTituloHistorial = findViewById(R.id.tvTituloHistorial);
-        tvTotalHistorial  = findViewById(R.id.tvTotalHistorial);
-        rvHistorialGastos = findViewById(R.id.rvHistorialGastos);
+        tvTituloHistorial        = findViewById(R.id.tvTituloHistorial);
+        tvTotalHistorial         = findViewById(R.id.tvTotalHistorial);
+        rvHistorialGastos        = findViewById(R.id.rvHistorialGastos);
+        btnEliminarTodoHistorial = findViewById(R.id.btnEliminarTodoHistorial);
 
         gastoDAO = new GastoDAO(this);
 
@@ -39,9 +45,15 @@ public class HistorialActivity extends AppCompatActivity {
         rvHistorialGastos.setAdapter(gastoAdapter);
 
         gastoAdapter.setOnEliminarClickListener((position, gasto) -> {
-            gastoAdapter.eliminarEnPosicion(position);
-            actualizarTotalDesdeListaUI();
+            if (gasto != null && gastoDAO.eliminar(gasto.getId())) {
+                gastoAdapter.eliminarEnPosicion(position);
+                actualizarTotalDesdeListaUI();
+            } else {
+                Toast.makeText(this, "No se pudo eliminar el gasto", Toast.LENGTH_SHORT).show();
+            }
         });
+
+        btnEliminarTodoHistorial.setOnClickListener(v -> eliminarTodoHistorial());
 
         cargarHistorialDesdeBD();
     }
@@ -52,10 +64,30 @@ public class HistorialActivity extends AppCompatActivity {
         cargarHistorialDesdeBD();
     }
 
+    public void filtrarPorFecha(String fecha) {
+        this.fechaFiltroActual = fecha;
+        cargarHistorialDesdeBD();
+    }
+
+    public void limpiarFiltroFecha() {
+        this.fechaFiltroActual = null;
+        cargarHistorialDesdeBD();
+    }
+
     private void cargarHistorialDesdeBD() {
-        List<Gasto> listaGastos = gastoDAO.obtenerTodos();
+        List<Gasto> listaGastos;
+        double total;
+
+        if (fechaFiltroActual != null && !fechaFiltroActual.isEmpty()) {
+            listaGastos = gastoDAO.obtenerPorFecha(fechaFiltroActual);
+            total = gastoDAO.obtenerTotalPorFecha(fechaFiltroActual);
+        } else {
+            listaGastos = gastoDAO.obtenerTodos();
+            total = gastoDAO.obtenerTotalGeneral();
+        }
+
         gastoAdapter.setGastos(listaGastos);
-        actualizarTotal(gastoDAO.obtenerTotalGeneral());
+        actualizarTotal(total);
     }
 
     private void actualizarTotalDesdeListaUI() {
@@ -71,7 +103,14 @@ public class HistorialActivity extends AppCompatActivity {
     }
 
     public void eliminarTodoHistorial() {
-        gastoDAO.eliminarTodos();
-        cargarHistorialDesdeBD();
+        new AlertDialog.Builder(this)
+                .setTitle("Eliminar todo")
+                .setMessage("¿Seguro que deseas eliminar todos los gastos del historial?")
+                .setPositiveButton("Eliminar", (dialog, which) -> {
+                    gastoDAO.eliminarTodos();
+                    cargarHistorialDesdeBD();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 }
