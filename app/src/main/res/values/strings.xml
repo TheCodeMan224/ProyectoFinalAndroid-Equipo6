@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">Proyecto final de android Equipo 6</string>
+    <string name="registrar_gastos">Registrar Gastos</string>
+    <string name="registro_de_gastos">Registro de Gastos</string>
+    <string name="guardar">Guardar</string>
+    <string name="ver_historial">Ver Historial</string>
+    <string name="descripci_n_del_gasto">Descripción del gasto</string>
+    <string name="cantidad">Cantidad $</string>
+    <string name="categor_a">Categoría:</string>
+    <string name="cantidad_0_00">Cantidad $ (0.00)</string>
 </resources>
