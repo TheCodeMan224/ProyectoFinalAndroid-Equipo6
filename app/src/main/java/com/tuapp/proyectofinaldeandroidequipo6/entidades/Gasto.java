@@ -5,7 +5,7 @@ public class Gasto {
     private String descripcion;
     private double cantidad;
     private String categoria;
-    private String fecha; // Formato: "YYYY-MM-DD"
+    private String fecha; // Formato: "dd-MM-yyyy"
 
     public Gasto() {}
 

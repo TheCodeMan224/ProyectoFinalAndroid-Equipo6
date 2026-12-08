@@ -1,14 +1,15 @@
 package com.tuapp.proyectofinaldeandroidequipo6.utilerias;
 
 import android.content.Context;
-import android.os.Environment;
+import android.net.Uri;
 import android.util.Log;
 
 import com.tuapp.proyectofinaldeandroidequipo6.entidades.Gasto;
 
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 
@@ -16,41 +17,38 @@ public class ExportarCSV {
 
     private static final String TAG = "ExportarCSV";
 
-    public static String exportar(Context context, List<Gasto> gastos) {
-        if (gastos == null || gastos.isEmpty()) {
-            return null;
+    // Guarda la lista de gastos en el archivo elegido por el usuario
+    public static boolean exportarEnUri(Context context, Uri uri, List<Gasto> listaGastos) {
+        if (context == null || uri == null || listaGastos == null || listaGastos.isEmpty()) {
+            return false;
         }
 
-        File directorio = context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
-        if (directorio == null) {
-            directorio = context.getFilesDir();
-        }
+        try (OutputStream os = context.getContentResolver().openOutputStream(uri);
+             OutputStreamWriter writer = os != null ? new OutputStreamWriter(os, StandardCharsets.UTF_8) : null) {
 
-        if (!directorio.exists() && !directorio.mkdirs()) {
-            return null;
-        }
+            if (writer == null) {
+                return false;
+            }
 
-        File archivoCsv = new File(directorio, "gastos_exportados.csv");
+            writer.write("ID,Descripcion,Cantidad,Categoria,Fecha\n");
 
-        try (FileWriter writer = new FileWriter(archivoCsv, false)) {
-            writer.append("ID,Descripcion,Categoria,Cantidad,Fecha\n");
-
-            for (Gasto g : gastos) {
-                writer.append(String.valueOf(g.getId())).append(",");
-                writer.append(escaparCsv(g.getDescripcion())).append(",");
-                writer.append(escaparCsv(g.getCategoria())).append(",");
-                writer.append(String.format(Locale.US, "%.2f", g.getCantidad())).append(",");
-                writer.append(escaparCsv(g.getFecha())).append("\n");
+            for (Gasto g : listaGastos) {
+                writer.write(g.getId() + ",");
+                writer.write(escaparCsv(g.getDescripcion()) + ",");
+                writer.write(String.format(Locale.US, "%.2f", g.getCantidad()) + ",");
+                writer.write(escaparCsv(g.getCategoria()) + ",");
+                writer.write(escaparCsv(g.getFecha()) + "\n");
             }
 
             writer.flush();
-            return archivoCsv.getAbsolutePath();
+            return true;
         } catch (IOException e) {
             Log.e(TAG, "Error al exportar gastos a CSV", e);
-            return null;
+            return false;
         }
     }
 
+    // Escapa comillas dobles para mantener valido el formato CSV
     private static String escaparCsv(String valor) {
         if (valor == null) {
             return "";

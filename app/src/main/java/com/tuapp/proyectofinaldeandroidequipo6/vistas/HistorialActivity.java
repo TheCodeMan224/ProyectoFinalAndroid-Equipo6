@@ -2,6 +2,7 @@ package com.tuapp.proyectofinaldeandroidequipo6.vistas;
 
 import android.app.DatePickerDialog;
 import android.content.DialogInterface;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -9,6 +10,9 @@ import android.widget.DatePicker;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -36,6 +40,29 @@ public class HistorialActivity extends AppCompatActivity {
     private GastoAdapter gastoAdapter;
     private GastoDAO gastoDAO;
     private String fechaFiltroActual = null;
+
+    // Selector del sistema para elegir donde guardar el CSV
+    private final ActivityResultLauncher<String> launcherCrearCsv =
+            registerForActivityResult(
+                    new ActivityResultContracts.CreateDocument("text/csv"),
+                    new ActivityResultCallback<Uri>() {
+                        @Override
+                        public void onActivityResult(Uri uri) {
+                            if (uri != null) {
+                                boolean guardado = ExportarCSV.exportarEnUri(
+                                        HistorialActivity.this,
+                                        uri,
+                                        gastoAdapter.getGastos()
+                                );
+                                if (guardado) {
+                                    Toast.makeText(HistorialActivity.this, "CSV guardado correctamente", Toast.LENGTH_SHORT).show();
+                                } else {
+                                    Toast.makeText(HistorialActivity.this, "Error al guardar el archivo CSV", Toast.LENGTH_SHORT).show();
+                                }
+                            }
+                        }
+                    }
+            );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -95,17 +122,11 @@ public class HistorialActivity extends AppCompatActivity {
         btnExportarCsv.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                List<Gasto> gastosActuales = gastoAdapter.getGastos();
-                if (gastosActuales.isEmpty()) {
+                if (gastoAdapter.getGastos().isEmpty()) {
                     Toast.makeText(HistorialActivity.this, "No hay gastos para exportar", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                String ruta = ExportarCSV.exportar(HistorialActivity.this, gastosActuales);
-                if (ruta != null) {
-                    Toast.makeText(HistorialActivity.this, "CSV guardado en:\n" + ruta, Toast.LENGTH_LONG).show();
-                } else {
-                    Toast.makeText(HistorialActivity.this, "No se pudo exportar el CSV", Toast.LENGTH_SHORT).show();
-                }
+                launcherCrearCsv.launch("gastos_exportados.csv");
             }
         });
 
@@ -126,7 +147,8 @@ public class HistorialActivity extends AppCompatActivity {
                 new DatePickerDialog.OnDateSetListener() {
                     @Override
                     public void onDateSet(DatePicker view, int year, int month, int dayOfMonth) {
-                        String fecha = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
+                        // Formato dia-mes-anio para coincidir con la base de datos
+                        String fecha = String.format(Locale.US, "%02d-%02d-%04d", dayOfMonth, month + 1, year);
                         filtrarPorFecha(fecha);
                     }
                 },
