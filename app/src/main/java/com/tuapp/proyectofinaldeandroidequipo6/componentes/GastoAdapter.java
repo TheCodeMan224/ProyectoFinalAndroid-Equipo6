@@ -41,6 +41,7 @@ public class GastoAdapter extends RecyclerView.Adapter<GastoAdapter.GastoViewHol
         if (position >= 0 && position < gastos.size()) {
             gastos.remove(position);
             notifyItemRemoved(position);
+            notifyItemRangeChanged(position, gastos.size());
         }
     }
 
@@ -77,11 +78,14 @@ public class GastoAdapter extends RecyclerView.Adapter<GastoAdapter.GastoViewHol
         holder.tvFechaGasto.setText(fecha);
         holder.tvMontoGasto.setText(monto);
 
-        holder.btnEliminarGasto.setOnClickListener(v -> {
-            if (listener != null) {
-                int pos = holder.getAdapterPosition();
-                if (pos != RecyclerView.NO_POSITION) {
-                    listener.onEliminarClick(pos, gastos.get(pos));
+        holder.btnEliminarGasto.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (listener != null) {
+                    int pos = holder.getAdapterPosition();
+                    if (pos != RecyclerView.NO_POSITION) {
+                        listener.onEliminarClick(pos, gastos.get(pos));
+                    }
                 }
             }
         });

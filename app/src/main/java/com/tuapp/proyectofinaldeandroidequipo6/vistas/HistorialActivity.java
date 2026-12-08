@@ -1,9 +1,10 @@
 package com.tuapp.proyectofinaldeandroidequipo6.vistas;
 
+import android.content.DialogInterface;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -44,16 +45,33 @@ public class HistorialActivity extends AppCompatActivity {
         gastoAdapter = new GastoAdapter();
         rvHistorialGastos.setAdapter(gastoAdapter);
 
-        gastoAdapter.setOnEliminarClickListener((position, gasto) -> {
-            if (gasto != null && gastoDAO.eliminar(gasto.getId())) {
-                gastoAdapter.eliminarEnPosicion(position);
-                actualizarTotalDesdeListaUI();
-            } else {
-                Toast.makeText(this, "No se pudo eliminar el gasto", Toast.LENGTH_SHORT).show();
+        gastoAdapter.setOnEliminarClickListener(new GastoAdapter.OnEliminarClickListener() {
+            @Override
+            public void onEliminarClick(int position, Gasto gasto) {
+                if (gasto == null) return;
+                new AlertDialog.Builder(HistorialActivity.this)
+                        .setTitle("Eliminar gasto")
+                        .setMessage("¿Deseas eliminar \"" + gasto.getDescripcion() + "\"?")
+                        .setPositiveButton("Eliminar", new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                if (gastoDAO.eliminar(gasto.getId())) {
+                                    gastoAdapter.eliminarEnPosicion(position);
+                                    actualizarTotalDesdeListaUI();
+                                }
+                            }
+                        })
+                        .setNegativeButton("Cancelar", null)
+                        .show();
             }
         });
 
-        btnEliminarTodoHistorial.setOnClickListener(v -> eliminarTodoHistorial());
+        btnEliminarTodoHistorial.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                eliminarTodoHistorial();
+            }
+        });
 
         cargarHistorialDesdeBD();
     }
@@ -106,9 +124,12 @@ public class HistorialActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Eliminar todo")
                 .setMessage("¿Seguro que deseas eliminar todos los gastos del historial?")
-                .setPositiveButton("Eliminar", (dialog, which) -> {
-                    gastoDAO.eliminarTodos();
-                    cargarHistorialDesdeBD();
+                .setPositiveButton("Eliminar", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        gastoDAO.eliminarTodos();
+                        cargarHistorialDesdeBD();
+                    }
                 })
                 .setNegativeButton("Cancelar", null)
                 .show();
