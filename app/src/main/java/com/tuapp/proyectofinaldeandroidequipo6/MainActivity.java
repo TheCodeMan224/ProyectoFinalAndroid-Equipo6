@@ -83,8 +83,8 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
 
-                // Formato obligatorio del equipo: YYYY-MM-DD
-                String fecha = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+                // Formato dd-MM-yyyy para coincidir con el filtro del historial
+                String fecha = new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
 
                 GastoDAO dao = new GastoDAO(MainActivity.this); // Llamamos a GastoDAO para enviar los datos
                 Gasto gasto = new Gasto();

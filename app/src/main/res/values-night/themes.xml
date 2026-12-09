@@ -1,8 +1,23 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Base.Theme.ProyectoFinalDeAndroidEquipo6" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#90CAF9</item>
-        <item name="colorOnPrimary">#003258</item>
-        <item name="android:windowBackground">#121212</item>
+        <!-- Tipografía global -->
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="fontFamily">@font/dm_sans</item>
+
+        <!-- Paleta B: Índigo Moderno (Modo Oscuro) -->
+        <item name="colorPrimary">#B2C5FF</item>
+        <item name="colorOnPrimary">#002B73</item>
+        <item name="colorPrimaryContainer">#1F428F</item>
+        <item name="colorOnPrimaryContainer">#DAE2FF</item>
+        <item name="android:colorBackground">#121318</item>
+        <item name="colorSurface">#121318</item>
+        <item name="colorOnSurface">#E3E2E9</item>
+        <item name="colorSurfaceVariant">#44464F</item>
+        <item name="colorOnSurfaceVariant">#C5C6D0</item>
+        <item name="colorOutline">#8F9099</item>
+        <item name="colorOutlineVariant">#44464F</item>
+        <item name="colorError">#FFB4AB</item>
+        <item name="colorOnError">#690005</item>
     </style>
 
     <style name="Theme.ProyectoFinalDeAndroidEquipo6" parent="Base.Theme.ProyectoFinalDeAndroidEquipo6" />

@@ -3,6 +3,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
     android:padding="24dp"
     android:gravity="center_vertical">
@@ -13,12 +14,12 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="24dp"
-        android:fontFamily="@font/alegreya_sans_sc_medium"
+        android:fontFamily="@font/dm_sans"
         android:gravity="center"
         android:text="@string/registro_de_gastos"
         android:textSize="30sp"
         android:textStyle="bold"
-        android:textColor="@color/rojo"/>
+        android:textColor="?attr/colorPrimary"/>
 
     <EditText
         android:id="@+id/editTxtDescripcion"
@@ -59,7 +60,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
-        android:backgroundTint="@color/rojo"
+        android:backgroundTint="?attr/colorPrimary"
         android:minHeight="48dp"
         android:text="@string/guardar" />
 
@@ -67,7 +68,7 @@
         android:id="@+id/btnHistorial"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:backgroundTint="@color/rojo"
+        android:backgroundTint="?attr/colorPrimary"
         android:minHeight="48dp"
         android:text="@string/ver_historial" />
 
